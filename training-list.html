@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>培训列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .search-bar {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #f5f5f5;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #1976d2;
+            background: white;
+        }
+        
+        .container {
+            padding: 10px 20px 80px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            color: #999;
+            margin: 20px 0 10px;
+            font-weight: 500;
+        }
+        
+        .training-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .training-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .training-item:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .training-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .training-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        
+        .status-upcoming {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .status-ongoing {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status-completed {
+            background: #f5f5f5;
+            color: #616161;
+        }
+        
+        .training-info {
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .training-info:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-icon {
+            font-size: 14px;
+        }
+        
+        .training-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .instructor {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .participants {
+            font-size: 13px;
+            color: #999;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .empty-text {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .empty-subtext {
+            font-size: 14px;
+            color: #bbb;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-create {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-create:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-create:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>培训列表</h1>
+    </div>
+    
+    <div class="search-bar">
+        <input type="text" class="search-input" id="searchInput" placeholder="搜索培训标题、讲师或地点..." oninput="searchTraining()">
+    </div>
+    
+    <div class="container">
+        <div class="section-title" id="resultCount">全部培训</div>
+        
+        <div class="training-list" id="trainingList">
+            <!-- 培训列表将动态加载 -->
+        </div>
+    </div>
+    
+    <div class="bottom-nav">
+        <button class="btn-create" onclick="createTraining()">➕ 创建培训</button>
+    </div>
+    
+    <script>
+        let allTrainings = [];
+        
+        // 初始化
+        window.onload = function() {
+            loadTrainingList();
+        };
+        
+        // 加载培训列表
+        function loadTrainingList() {
+            // 从 localStorage 读取培训数据
+            const trainingData = localStorage.getItem('trainingList');
+            
+            if (trainingData) {
+                allTrainings = JSON.parse(trainingData);
+            } else {
+                // 如果没有数据，使用示例数据
+                allTrainings = [
+                    {
+                        id: 1,
+                        title: '(苏州) 新骑手线下培训',
+                        date: '2026-03-27',
+                        startTime: '14:00',
+                        endTime: '14:30',
+                        address: '金浦公园西门',
+                        instructor: '何老师',
+                        expected: 50,
+                        registered: 35,
+                        status: 'upcoming'
+                    },
+                    {
+                        id: 2,
+                        title: '(上海) 骑手安全培训',
+                        date: '2026-03-28',
+                        startTime: '09:00',
+                        endTime: '12:00',
+                        address: '闵行区培训中心',
+                        instructor: '康老师',
+                        expected: 60,
+                        registered: 60,
+                        status: 'upcoming'
+                    }
+                ];
+            }
+            
+            renderList(allTrainings);
+        }
+        
+        // 渲染列表
+        function renderList(trainings) {
+            const container = document.getElementById('trainingList');
+            const resultCount = document.getElementById('resultCount');
+            
+            resultCount.textContent = `共 ${trainings.length} 个培训`;
+            
+            if (trainings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <div class="empty-text">暂无培训</div>
+                        <div class="empty-subtext">点击底部按钮创建第一个培训</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 按日期排序
+            trainings.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            container.innerHTML = trainings.map(training => {
+                const statusText = getStatusText(training.status);
+                const statusClass = `status-${training.status}`;
+                
+                return `
+                    <div class="training-item" onclick="viewTraining(${training.id})">
+                        <div class="training-header">
+                            <div class="training-title">${training.title}</div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="training-info">
+                            <span class="info-icon">📅</span>
+                            <span>${formatDate(training.date)} ${training.startTime}-${training.endTime}</span>
+                        </div>
+                        <div class="training-info">
+                            <span class="info-icon">📍</span>
+                            <span>${training.address}</span>
+                        </div>
+                        <div class="training-info">
+                            <span class="info-icon">👨‍🏫</span>
+                            <span>${training.instructor} 讲师</span>
+                        </div>
+                        <div class="training-meta">
+                            <div class="instructor">已报名 ${training.registered}/${training.expected} 人</div>
+                            <div class="participants">👥 参与率 ${Math.round((training.registered / training.expected) * 100)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'upcoming': '待进行',
+                'ongoing': '进行中',
+                'completed': '已完成'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 格式化日期
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+            const weekDay = weekDays[date.getDay()];
+            return `${month}月${day}日 ${weekDay}`;
+        }
+        
+        // 搜索培训
+        function searchTraining() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            if (!keyword) {
+                renderList(allTrainings);
+                return;
+            }
+            
+            const filtered = allTrainings.filter(training => {
+                return training.title.toLowerCase().includes(keyword) ||
+                       training.instructor.toLowerCase().includes(keyword) ||
+                       training.address.toLowerCase().includes(keyword);
+            });
+            
+            renderList(filtered);
+        }
+        
+        // 查看培训详情
+        function viewTraining(id) {
+            const training = allTrainings.find(t => t.id === id);
+            if (training) {
+                // 保存到 localStorage
+                localStorage.setItem('currentTraining', JSON.stringify(training));
+                // 跳转到详情页
+                window.location.href = 'training-detail.html';
+            }
+        }
+        
+        // 创建培训
+        function createTraining() {
+            window.location.href = 'admin.html';
+        }
+    </script>
+</body>
+</html>

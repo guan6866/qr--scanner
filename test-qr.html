@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="x5-fullscreen" content="true">
+    <meta name="full-screen" content="yes">
+    <meta name="x5-page-mode" content="app">
+    <meta name="browsermode" content="application">
+    <meta name="x5-orientation" content="portrait">
+    <title>二维码生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 15px;
+            max-width: 100%;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            margin: 10px auto;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .qr-container {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 12px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+        }
+        
+        #qrcode img {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .input-group {
+            margin: 12px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            color: #555;
+            font-size: 13px;
+            margin-bottom: 6px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex: 1;
+            min-width: 100px;
+            max-width: 150px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f5f7fa;
+            color: #666;
+        }
+        
+        .info {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            color: #1976d2;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        #history {
+            margin-top: 15px !important;
+        }
+        
+        #history h3 {
+            font-size: 14px !important;
+            margin-bottom: 8px !important;
+        }
+        
+        #historyList div {
+            font-size: 12px !important;
+            padding: 6px !important;
+            margin: 3px 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 二维码生成器</h1>
+        
+        <div class="input-group">
+            <label>二维码内容：</label>
+            <input type="text" id="qrContent" value="TR2026001" placeholder="输入要生成的内容">
+            <input type="hidden" id="userId" placeholder="可选：输入用户 ID 用于标识">
+        </div>
+        
+        <div class="input-group">
+            <label>备注信息（可选）：</label>
+            <input type="text" id="note" placeholder="例如：北京店 - 张三">
+        </div>
+        
+        <div class="qr-container">
+            <div id="qrcode"></div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn" onclick="generateQR()">🔄 生成</button>
+            <button class="btn btn-secondary" onclick="randomQR()">🎲 随机</button>
+            <button class="btn btn-secondary" onclick="saveToHistory()">💾 保存</button>
+        </div>
+        
+        <div class="info">
+            💡 提示：用另一个设备扫描二维码<br>
+            📱 数据保存在本地，安全隐私
+        </div>
+        
+        <div id="history">
+            <h3 style="color: #667eea; font-size: 14px; margin-bottom: 8px;">📋 历史记录</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script>
+        let qr = null;
+        
+        function generateQR() {
+            const content = document.getElementById('qrContent').value.trim();
+            const note = document.getElementById('note').value.trim();
+            if (!content) {
+                alert('请输入二维码内容');
+                return;
+            }
+            
+            const container = document.getElementById('qrcode');
+            container.innerHTML = '';
+            
+            try {
+                qr = qrcode(0, 'M');
+                const fullContent = note ? `${content}|${note}` : content;
+                qr.addData(fullContent);
+                qr.make();
+                
+                const cellSize = 8;
+                const margin = 4;
+                container.innerHTML = qr.createImgTag(cellSize, margin);
+                
+                console.log('二维码生成成功:', fullContent);
+            } catch (error) {
+                console.error('生成失败:', error);
+                alert('生成失败：' + error.message);
+            }
+        }
+        
+        function randomQR() {
+            const prefixes = ['TR', 'USER', 'ORDER', 'TEST'];
+            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const number = Math.floor(1000000 + Math.random() * 9000000);
+            const content = `${prefix}${number}`;
+            
+            document.getElementById('qrContent').value = content;
+            generateQR();
+        }
+        
+        function saveToHistory() {
+            const content = document.getElementById('qrContent').value.trim();
+            const note = document.getElementById('note').value.trim();
+            if (!content) {
+                alert('没有可保存的内容');
+                return;
+            }
+            
+            const history = JSON.parse(localStorage.getItem('qrHistory') || '[]');
+            const record = {
+                content: content,
+                note: note,
+                time: new Date().toLocaleString('zh-CN')
+            };
+            
+            history.unshift(record);
+            if (history.length > 20) history.pop();
+            
+            localStorage.setItem('qrHistory', JSON.stringify(history));
+            loadHistory();
+            alert('已保存到历史记录');
+        }
+        
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('qrHistory') || '[]');
+            const container = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color: #999; font-size: 14px;">暂无历史记录</p>';
+                return;
+            }
+            
+            container.innerHTML = history.map((item, index) => `
+                <div style="padding: 8px; margin: 5px 0; background: #f5f7fa; border-radius: 5px; font-size: 13px; cursor: pointer;" 
+                     onclick="loadFromHistory(${index})">
+                    <strong>${item.content}</strong>
+                    ${item.note ? ` - ${item.note}` : ''}
+                    <span style="color: #999; float: right;">${item.time}</span>
+                </div>
+            `).join('');
+        }
+        
+        function loadFromHistory(index) {
+            const history = JSON.parse(localStorage.getItem('qrHistory') || '[]');
+            const item = history[index];
+            if (item) {
+                document.getElementById('qrContent').value = item.content;
+                document.getElementById('note').value = item.note || '';
+                generateQR();
+            }
+        }
+        
+        // 页面加载时生成默认二维码
+        window.onload = function() {
+            generateQR();
+            loadHistory();
+            console.log('二维码生成器已加载');
+        };
+    </script>
+</body>
+</html>
